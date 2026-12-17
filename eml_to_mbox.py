@@ -24,10 +24,9 @@ _EMAIL_ADDR_BARE_RE = re.compile(r'[\w.\-+]+@[\w.\-]+')
 
 
 def _find_header_boundary(raw_bytes):
-    pos = raw_bytes.find(b'\r\n\r\n')
-    if pos == -1:
-        pos = raw_bytes.find(b'\n\n')
-    return pos if pos != -1 else len(raw_bytes)
+    # A forwarded message in the body may use different line endings.
+    match = re.search(rb'\r?\n\r?\n', raw_bytes)
+    return match.start() if match else len(raw_bytes)
 
 
 def _get_headers_text(raw_bytes):
